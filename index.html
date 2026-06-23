@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#080510;color:#e8ddf5;font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+canvas#bg{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+
+.page{position:relative;z-index:1;max-width:580px;margin:0 auto;padding:0 22px 80px;}
+
+/* INTRO SCREEN */
+#intro{position:fixed;inset:0;z-index:100;background:#080510;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0;transition:opacity 1.2s ease;}
+#intro.out{opacity:0;pointer-events:none;}
+.intro-date{font-size:12px;letter-spacing:4px;color:#5a3e7a;text-transform:uppercase;margin-bottom:28px;opacity:0;animation:fi .8s .3s forwards;}
+.intro-line{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(28px,6vw,42px);color:#c4a6e8;opacity:0;animation:fi .9s .9s forwards;text-align:center;line-height:1.4;padding:0 24px;}
+.intro-sub{font-size:13px;color:#3a2555;margin-top:32px;letter-spacing:1.5px;opacity:0;animation:fi .8s 2.2s forwards;}
+.intro-btn{margin-top:28px;background:transparent;border:0.5px solid rgba(196,166,232,0.3);border-radius:50px;padding:11px 30px;font-size:13px;color:#a888cc;cursor:pointer;letter-spacing:1px;opacity:0;animation:fi .8s 2.8s forwards;transition:border-color .25s,color .25s;font-family:'DM Sans',sans-serif;}
+.intro-btn:hover{border-color:rgba(196,166,232,0.6);color:#c4a6e8;}
+@keyframes fi{to{opacity:1;}}
+
+/* HERO */
+.hero{text-align:center;padding:72px 0 48px;}
+.hero-pre{font-size:11px;letter-spacing:4px;color:#5a3e7a;text-transform:uppercase;margin-bottom:20px;}
+.hero-name{font-family:'Cormorant Garamond',serif;font-size:clamp(58px,13vw,90px);font-weight:600;line-height:1.0;letter-spacing:-1px;color:#e8ddf5;}
+.hero-name span{font-style:italic;color:#c4a6e8;}
+.hero-sub{font-family:'Cormorant Garamond',serif;font-style:italic;color:#8a6aaa;font-size:16px;letter-spacing:2px;margin-top:10px;}
+.cake{font-size:36px;display:inline-block;margin-bottom:18px;cursor:pointer;animation:float 4s ease-in-out infinite;user-select:none;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+
+/* DIVIDER */
+.divider{text-align:center;margin:32px 0 26px;color:rgba(196,166,232,0.15);font-size:16px;letter-spacing:16px;}
+
+/* CARDS */
+.card{background:rgba(255,255,255,0.025);border:0.5px solid rgba(196,166,232,0.14);border-radius:20px;padding:30px 26px;margin-bottom:22px;}
+.line{font-size:15px;line-height:1.95;color:#d8cced;font-weight:300;opacity:0;transform:translateY(7px);transition:opacity .65s,transform .65s;}
+.line.show{opacity:1;transform:none;}
+.hl{color:#f0c8a8;font-weight:400;}
+.hl2{color:#e8a8c0;font-weight:400;}
+.qmark{font-family:'Cormorant Garamond',serif;font-size:60px;color:rgba(196,166,232,0.08);line-height:0.3;display:block;margin-bottom:18px;}
+
+/* TRAITS */
+.sec-label{font-size:10px;letter-spacing:4px;color:#5a3e7a;text-transform:uppercase;text-align:center;margin-bottom:16px;}
+.traits{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:22px;}
+.trait{background:rgba(255,255,255,0.03);border:0.5px solid rgba(196,166,232,0.18);border-radius:50px;padding:8px 15px;font-size:13px;color:#b89ed4;display:flex;align-items:center;gap:6px;transition:background .2s,transform .2s;}
+.trait:hover{background:rgba(196,166,232,0.08);transform:translateY(-2px);}
+
+/* PRAYER */
+.prayer-card{background:rgba(240,190,100,0.03);border:0.5px solid rgba(220,170,80,0.12);border-radius:20px;padding:28px 26px;margin-bottom:22px;text-align:center;}
+.prayer-moon{font-size:22px;display:inline-block;animation:spin 12s linear infinite;margin-bottom:12px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.prayer-title{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:20px;color:#e8d09a;margin-bottom:18px;}
+.pline{font-size:14px;color:#ddc8a8;line-height:1.8;margin:5px 0;opacity:0;transform:translateY(5px);transition:opacity .55s,transform .55s;}
+.pline.show{opacity:1;transform:none;}
+
+/* BALLOONS */
+.balloon-section{text-align:center;margin-bottom:22px;padding:24px 0 16px;}
+.balloon-title{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:19px;color:#d8ccee;margin-bottom:18px;}
+.balloon-hint{font-size:12px;color:#4a3060;margin-top:12px;font-style:italic;}
+#balloon-stage{display:flex;align-items:flex-end;justify-content:center;gap:16px;height:120px;}
+.balloon{font-size:40px;cursor:pointer;display:inline-flex;user-select:none;animation:sway 2.5s ease-in-out infinite;transition:transform .15s;}
+.balloon:nth-child(2){animation-delay:.35s;}
+.balloon:nth-child(3){animation-delay:.7s;}
+.balloon:nth-child(4){animation-delay:1.05s;}
+.balloon:nth-child(5){animation-delay:1.4s;}
+.balloon:hover{transform:scale(1.12);}
+@keyframes sway{0%,100%{transform:rotate(-5deg);}50%{transform:rotate(5deg);}}
+@keyframes popscale{0%{transform:scale(1);}40%{transform:scale(1.35);}100%{transform:scale(0);opacity:0;}}
+
+/* WISH OVERLAY */
+#wish-overlay{position:fixed;inset:0;background:rgba(5,2,12,0.88);z-index:400;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s;}
+#wish-overlay.on{opacity:1;pointer-events:all;}
+.wish-box{background:rgba(18,8,35,0.98);border:0.5px solid rgba(196,166,232,0.22);border-radius:22px;padding:36px 32px;max-width:340px;width:90%;text-align:center;transform:scale(0.88);transition:transform .4s;}
+#wish-overlay.on .wish-box{transform:scale(1);}
+.wish-emoji{font-size:46px;display:block;margin-bottom:14px;animation:float 2s ease-in-out infinite;}
+.wish-text{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:19px;color:#e8d4f8;line-height:1.6;margin-bottom:22px;}
+.wish-close{background:transparent;border:0.5px solid rgba(196,166,232,0.25);border-radius:50px;padding:9px 26px;font-size:13px;color:#9a7ab8;cursor:pointer;transition:border-color .2s,color .2s;font-family:'DM Sans',sans-serif;}
+.wish-close:hover{border-color:rgba(196,166,232,0.5);color:#c4a6e8;}
+
+/* SMILE */
+.smile-section{text-align:center;padding:32px 16px;margin-bottom:10px;}
+.smile-q{font-family:'Cormorant Garamond',serif;font-size:clamp(20px,5vw,28px);line-height:1.5;color:#ece0ff;margin-bottom:20px;}
+#smile-face{font-size:68px;display:block;cursor:pointer;animation:pulse 2.5s ease-in-out infinite;margin:0 auto 16px;user-select:none;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+.smile-note{font-size:12px;color:#aea6b5;font-style:italic;}
+
+/* CLOSING */
+.closing{text-align:center;padding:40px 0 20px;}
+.love-text{font-family:'Cormorant Garamond',serif;font-size:clamp(46px,10vw,72px);font-weight:600;font-style:italic;color:#e8ddf5;margin-bottom:6px;}
+.hearts{font-size:22px;animation:heartbeat 1.8s ease-in-out infinite;letter-spacing:5px;}
+@keyframes heartbeat{0%,100%{transform:scale(1);}50%{transform:scale(1.1);}}
+.from-text{font-size:12px;color:#4a3060;margin-top:20px;letter-spacing:2px;}
+.from-nz{font-size:13px;color:#7a5a9a;margin-top:8px;letter-spacing:1px;}
+
+/* CAREER */
+.career-card{background:rgba(80,200,130,0.03);border:0.5px solid rgba(80,200,130,0.12);border-radius:16px;padding:20px 22px;margin-bottom:22px;display:flex;gap:12px;align-items:flex-start;}
+.career-label{font-size:10px;letter-spacing:2.5px;color:#4a9a6a;text-transform:uppercase;margin-bottom:6px;}
+.career-text{font-size:14px;color:#9acaaa;line-height:1.85;font-weight:300;}
+
+/* CONFETTI */
+.cf{position:fixed;top:-10px;border-radius:2px;animation:fall linear forwards;z-index:999;pointer-events:none;}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0);}100%{opacity:0;transform:translateY(110vh) rotate(660deg);}}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .7s,transform .7s;}
+.reveal.show{opacity:1;transform:none;}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<!-- INTRO SCREEN -->
+<div id="intro">
+  <div class="intro-date">23 June 2026</div>
+  <div class="intro-line">There's someone who deserves<br/>to feel special today.</div>
+  <div class="intro-sub">this is for you, Vidya</div>
+  <button class="intro-btn" onclick="enterPage()">open ↓</button>
+</div>
+
+<!-- WISH OVERLAY -->
+<div id="wish-overlay" onclick="closeWish(event)">
+  <div class="wish-box">
+    <span class="wish-emoji" id="wish-emoji">🌸</span>
+    <div class="wish-text" id="wish-text"></div>
+    <button class="wish-close" onclick="closeWish()">close</button>
+  </div>
+</div>
+
+<div class="page">
+  <div class="hero">
+    <span class="cake" onclick="cakeClick()">🎂</span>
+    <div class="hero-pre">wishing you the world</div>
+    <div class="hero-name">Happy Birthday,<br/><span>Vidya</span></div>
+    <div class="hero-sub">you are so loved</div>
+  </div>
+
+  <div class="divider reveal">✦ ✦ ✦</div>
+
+  <!-- MAIN MESSAGE -->
+  <div class="card reveal" id="msg1">
+    <span class="qmark">"</span>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="line">I know there are problems in your life right now... and even today you were crying.</div>
+      <div class="line">But I hope you're okay now. <span class="hl">I hope you're happy now.</span></div>
+      <div class="line">Whatever it is — it will pass. It always does. Just a matter of time. 🌸</div>
+      <div class="line" style="font-family:'Cormorant Garamond',serif;font-style:italic;color:#b89ed4;font-size:16px;">Just don't lose yourself in this process.</div>
+    </div>
+  </div>
+
+  <!-- TRAITS -->
+  <div class="reveal">
+    <div class="sec-label">who you are</div>
+    <div class="traits">
+      <div class="trait">🤗 the caring one</div>
+      <div class="trait">🍱 feeds others first</div>
+      <div class="trait">✨ the chilling girl</div>
+      <div class="trait">💬 lovably irritating</div>
+      <div class="trait">🫶 checks on everyone</div>
+      <div class="trait">🌸 beautiful soul</div>
+    </div>
+  </div>
+
+  <!-- PLEA -->
+  <div class="card reveal" id="msg2" style="border-color:rgba(242,139,171,0.14);background:rgba(242,100,140,0.03);">
+    <div style="display:flex;flex-direction:column;gap:11px;">
+      <div class="line">The <span class="hl2">irritating person</span> I know... she's been fading lately. The <span class="hl">chilling girl</span> I know isn't visible these days. Come back. 🥺</div>
+      <div class="line">Even the girl who makes sure everyone else is okay — even she needs to be taken care of.</div>
+      <div class="line" style="font-size:15px;font-weight:400;color:#e8a8c0;">Please take care of yourself. 🥹</div>
+      <div class="line">Your health. Your peace. Your happiness — they matter too.</div>
+      <div class="line" style="color:#6a4a8a;font-size:13px;font-style:italic;">I've said this many times... and I still regret the times I hurt you. I'm truly sorry for that.</div>
+    </div>
+  </div>
+
+  <!-- BALLOONS -->
+  <div class="balloon-section reveal">
+    <div class="balloon-title">pop a balloon 🎈</div>
+    <div id="balloon-stage">
+      <div class="balloon" onclick="popBalloon(this,0)">🎈</div>
+      <div class="balloon" onclick="popBalloon(this,1)">🎀</div>
+      <div class="balloon" onclick="popBalloon(this,2)">🫧</div>
+      <div class="balloon" onclick="popBalloon(this,3)">💜</div>
+      <div class="balloon" onclick="popBalloon(this,4)">🎊</div>
+    </div>
+    <div class="balloon-hint">each one has something for you</div>
+  </div>
+
+  <!-- PRAYER -->
+  <div class="prayer-card reveal" id="prayercard">
+    <span class="prayer-moon">☽</span>
+    <div class="prayer-title">a little prayer</div>
+    <div id="prayer-lines">
+      <div class="pline">🤲 May Allah make things easy for you</div>
+      <div class="pline">💪 May He give you strength</div>
+      <div class="pline">😊 May He fill your life with happiness</div>
+      <div class="pline">🛡️ May He keep you safe from everything bad</div>
+      <div class="pline">👁️ From evil eyes, from wrong people</div>
+      <div class="pline" style="color:#e8d09a;margin-top:4px;">Always. Always protected. Always loved.</div>
+    </div>
+  </div>
+
+  <!-- CAREER -->
+  <div class="career-card reveal">
+    <div style="font-size:24px;flex-shrink:0;margin-top:2px;">🚀</div>
+    <div>
+      <div class="career-label">a small reminder</div>
+      <div class="career-text">Focus on your career too. Don't take it too lightly. You're capable of a lot, Vidya. 🌟</div>
+    </div>
+  </div>
+
+  <!-- SMILE -->
+  <div class="smile-section reveal">
+    <span id="smile-face" onclick="smileClick()">😊</span>
+    <div class="smile-q">"Will you keep that smile<br/>always on your face?"  <br> plzzzzz 🥹</div>
+    <div class="smile-note">tap the smily emoji ✨</div>
+  </div>
+
+  <div class="divider reveal">♡ ♡ ♡</div>
+
+  <!-- CLOSING -->
+  <div class="closing reveal">
+    <div class="love-text">Love You</div>
+    <div class="hearts">❤️</div>
+    <div class="from-text">Happy Birthday once again, Vidya</div>
+    <div class="from-nz">with love, from NZ ❤️</div>
+  </div>
+</div>
+
+<script>
+// STARS
+const cv=document.getElementById('bg'),cx=cv.getContext('2d');
+let W,H,stars=[];
+function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;makeStars();}
+function makeStars(){stars=[];for(let i=0;i<160;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.3+0.2,ph:Math.random()*Math.PI*2,sp:Math.random()*0.006+0.002});}
+let T=0;
+(function loop(){T++;cx.clearRect(0,0,W,H);stars.forEach(s=>{const a=0.2+0.6*Math.abs(Math.sin(s.ph+T*s.sp));cx.beginPath();cx.arc(s.x,s.y,s.r,0,Math.PI*2);cx.fillStyle=`rgba(200,175,245,${a})`;cx.fill();});requestAnimationFrame(loop);})();
+window.addEventListener('resize',resize);resize();
+
+// INTRO
+function enterPage(){
+  document.getElementById('intro').classList.add('out');
+  setTimeout(()=>{document.getElementById('intro').style.display='none';burst(45);},1200);
+}
+
+// SCROLL REVEAL
+const obs=new IntersectionObserver(entries=>entries.forEach(e=>{
+  if(e.isIntersecting){
+    e.target.classList.add('show');
+    e.target.querySelectorAll('.line,.pline').forEach((l,i)=>setTimeout(()=>l.classList.add('show'),i*130));
+  }
+}),{threshold:.12});
+document.querySelectorAll('.reveal,.card,.prayer-card').forEach(el=>obs.observe(el));
+
+// CONFETTI
+const cols=['#c4a6e8','#f0c8a8','#e8a8c0','#a8ddbe','#a8c8f0'];
+function burst(n=40){for(let i=0;i<n;i++){const el=document.createElement('div');el.className='cf';el.style.cssText=`left:${Math.random()*100}vw;background:${cols[i%cols.length]};width:${Math.random()*7+3}px;height:${Math.random()*7+3}px;border-radius:${Math.random()>.5?'50%':'2px'};animation-duration:${Math.random()*2+2.2}s;animation-delay:${Math.random()*1}s;`;document.body.appendChild(el);setTimeout(()=>el.remove(),4000);}}
+
+// CAKE
+let cC=0;
+function cakeClick(){cC++;if(cC%3===0)burst(35);}
+
+// BALLOONS — simple, real, not hyped
+const msgs=[
+  {e:'🌙',t:'Things are hard right now. But you\'re still here, still going. That means something.'},
+  {e:'🌸',t:'The way you care for everyone around you — I hope someone does the same for you.'},
+  {e:'🕊️',t:'You don\'t have to have it all figured out. Just take it one day at a time.'},
+  {e:'🫶',t:'You are loved. More than you probably know.'},
+  {e:'✨',t:'I really hope this year is kinder to you. You deserve that.'}
+];
+function popBalloon(el,idx){
+  if(el.dataset.popped)return;
+  el.dataset.popped='1';
+  el.style.animation='popscale .35s ease-out forwards';
+  burst(20);
+  setTimeout(()=>{el.style.visibility='hidden';},360);
+  document.getElementById('wish-emoji').textContent=msgs[idx].e;
+  document.getElementById('wish-text').textContent=msgs[idx].t;
+  setTimeout(()=>document.getElementById('wish-overlay').classList.add('on'),300);
+}
+function closeWish(e){
+  if(!e||e.target===document.getElementById('wish-overlay')||!e.target.closest('.wish-box')||e.target.classList.contains('wish-close'))
+    document.getElementById('wish-overlay').classList.remove('on');
+}
+
+// SMILE
+const smiles=['😊','😄','🥰','🤩','😇'];
+let si=0;
+function smileClick(){si=(si+1)%smiles.length;document.getElementById('smile-face').textContent=smiles[si];burst(18);}
+</script>
+</body>
+</html>
